@@ -1,16 +1,36 @@
-## Hi there 👋
+# Hi, I'm Jehkaran 👋
 
-<!--
-**Jehka/Jehka** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Electronics and Computer Engineering undergraduate interested in **digital hardware design, RTL development, and FPGA-based systems**.  
+I enjoy building systems that sit close to the hardware — from **Verilog RTL modules and AXI-based architectures to embedded firmware and data acquisition pipelines**.
 
-Here are some ideas to get you started:
+## 🔧 What I'm working on
+- FPGA-based sensor acquisition pipeline
+- AXI-Lite hardware accelerator with firmware control
+- Exploring RISC-V based system design
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 🧠 Interests
+- RTL Design
+- FPGA Systems
+- SoC Architecture
+- Hardware Acceleration
+- Digital System Design
+
+## 🚀 Featured Projects
+**FPGA Sensor Acquisition System**  
+Mixed-signal FPGA pipeline integrating analog front-end filtering, ADC interfacing, FIFO buffering, and UART streaming.
+
+**AXI-Lite Hardware Accelerator**  
+Memory-mapped hardware accelerator designed with Verilog including control FSM, datapath, and firmware-driven control.
+
+**ESP32-based Embedded Systems**  
+Various IoT and real-time control projects using ESP32 and embedded C.
+
+## 🛠 Tech Stack
+**HDL:** Verilog, VHDL  
+**Hardware:** FPGA, Digital Logic Design  
+**Embedded:** C, Bare-metal programming, FreeRTOS  
+**Tools:** Vivado, ModelSim, MATLAB, KiCAD, Altium
+
+## 📫 Connect with me
+LinkedIn: https://www.linkedin.com/in/jehkaran/
+Email: imjehkaransingh@gmail.com

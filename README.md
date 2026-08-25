@@ -1,36 +1,21 @@
-# Hi, I'm Jehkaran 👋
+# Hi, I'm Jehkaran
 
-Electronics and Computer Engineering undergraduate interested in **digital hardware design, RTL development, and FPGA-based systems**.  
-I enjoy building systems that sit close to the hardware — from **Verilog RTL modules and AXI-based architectures to embedded firmware and data acquisition pipelines**.
+Electronics & Computer Engineering student focused on **Digital Design, RTL, FPGA and SoC development**.
 
-## 🔧 What I'm working on
-- FPGA-based sensor acquisition pipeline
-- AXI-Lite hardware accelerator with firmware control
-- Exploring RISC-V based system design
+Currently building a **RISC-V-based SoC** from the RTL up, including a 5-stage RV32I CPU, cache and DMA subsystems, AXI interconnects, CDC infrastructure and fault injection.
 
-## 🧠 Interests
-- RTL Design
-- FPGA Systems
-- SoC Architecture
-- Hardware Acceleration
-- Digital System Design
+### Currently working on
 
-## 🚀 Featured Projects
-**FPGA Sensor Acquisition System**  
-Mixed-signal FPGA pipeline integrating analog front-end filtering, ADC interfacing, FIFO buffering, and UART streaming.
+* RISC-V SoC architecture and integration
+* AXI4 / AXI-Lite RTL
+* FPGA implementation and hardware verification
+* ASIC RTL-to-GDS flow with OpenLane + SKY130
+* Low-power clock recovery IC for a high-speed serial link *(planned major project)*
 
-**AXI-Lite Hardware Accelerator**  
-Memory-mapped hardware accelerator designed with Verilog including control FSM, datapath, and firmware-driven control.
+### Tech
 
-**ESP32-based Embedded Systems**  
-Various IoT and real-time control projects using ESP32 and embedded C.
+`SystemVerilog` `Verilog` `RISC-V` `AXI4` `AXI-Lite` `CDC` `FPGA` `Vivado` `ModelSim` `C/C++` `OpenLane` `SKY130`
 
-## 🛠 Tech Stack
-**HDL:** Verilog, VHDL  
-**Hardware:** FPGA, Digital Logic Design  
-**Embedded:** C, Bare-metal programming, FreeRTOS  
-**Tools:** Vivado, ModelSim, MATLAB, KiCAD, Altium
+### Interests
 
-## 📫 Connect with me
-LinkedIn: https://www.linkedin.com/in/jehkaran/
-Email: imjehkaransingh@gmail.com
+**RTL Design • Computer Architecture • FPGA • SoC Design • ASIC/VLSI**

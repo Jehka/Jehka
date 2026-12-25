@@ -5,14 +5,16 @@
 
 <p align="center">
   <a href="https://github.com/Jehka">
-    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=20&duration=2800&pause=900&color=00B4D8&center=true&vCenter=true&width=640&lines=Building+a+RISC-V+SoC+from+pipeline+to+interconnect;Compute+%C2%B7+Memory+Systems+%C2%B7+Interconnect;5-stage+RV32I+%E2%80%94+hardware-verified+on+FPGA;Now+learning%3A+RTL-to-GDS+physical+implementation" alt="typing"/>
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=20&duration=2800&pause=900&color=00B4D8&center=true&vCenter=true&width=640&lines=A+RISC-V+SoC%2C+from+RTL+to+GDS;Compute+%C2%B7+Memory+Systems+%C2%B7+Interconnect;5-stage+RV32I+%E2%80%94+hardware-verified+on+FPGA;1%2C312+faults+injected+on+real+hardware" alt="typing"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://theologysubtext.space"><img src="https://img.shields.io/badge/Portfolio-theologysubtext.space-0b3d91?style=for-the-badge&logo=googlechrome&logoColor=white" alt="portfolio"/></a>
+  <a href="https://jehka.github.io"><img src="https://img.shields.io/badge/Portfolio-jehka.github.io-0b3d91?style=for-the-badge&logo=googlechrome&logoColor=white" alt="portfolio"/></a>
+  <a href="https://theologysubtext.space"><img src="https://img.shields.io/badge/Writing-theologysubtext.space-283272?style=for-the-badge" alt="writing"/></a>
+  <a href="https://www.linkedin.com/in/jehkaran"><img src="https://img.shields.io/badge/LinkedIn-jehkaran-0a66c2?style=for-the-badge" alt="linkedin"/></a>
   <img src="https://img.shields.io/badge/ECE-Microelectronics-00b4d8?style=for-the-badge" alt="ece"/>
-  <img src="https://img.shields.io/badge/Open%20to-RTL%20%7C%20SoC%20%7C%20PD%20%7C%20Research-2ea043?style=for-the-badge" alt="open to"/>
+  <img src="https://img.shields.io/badge/Open%20to-Research%20%7C%20RTL%20%7C%20SoC%20%7C%20PD-2ea043?style=for-the-badge" alt="open to"/>
 </p>
 
 ---
@@ -38,7 +40,7 @@ endmodule
 
 ## 🧠 MINERVA — RISC-V SoC
 
-> A system-level **RV32I SoC**, built and verified incrementally on FPGA — from processor microarchitecture through memory, DMA, interconnect and fault injection, heading toward an ASIC flow.
+> An **RV32I SoC** built in phases, verified on a ZedBoard, then taken to a finished layout on Sky130. Everything is in the **[MINERVA repo](https://github.com/Jehka/minervaPortfolio)**, and you can [flip bits in it yourself](https://jehka.github.io/#flip).
 
 ```mermaid
 flowchart LR
@@ -47,49 +49,56 @@ flowchart LR
         IF --> ID --> EX --> MEM --> WB
     end
     HZ["Hazard unit<br/>forwarding · load-use stall · branch flush"] -.-> CPU
-    FI["💥 Fault injector"] -. corrupts pipeline state .-> CPU
 
-    CPU --> IC["I-cache / D-cache<br/>direct-mapped"]
-    IC --> XBAR
-    DMA["Scatter-gather DMA"] --> XBAR
+    MEM --> CACHE["L1 cache<br/>direct-mapped · write-back"]
+    CACHE --> ARB["Arbiter"]
+    DMA["DMA engine"] --> ARB --> XBAR
+    IF -- instruction fetch --> XBAR
+    FI["💥 Fault-injection master"] --> XBAR
 
-    XBAR{{"AXI4 interconnect<br/>multi-master · multi-slave<br/>arbitration"}}
+    XBAR{{"AXI4-Lite crossbar<br/>3 masters × 4 slaves<br/>round-robin"}}
 
-    XBAR --> MEMORY[("Main memory")]
-    XBAR --> UART["UART"]
-    XBAR --> ACC["AXI-Lite accelerator"]
-    UART -. CDC FIFO .-> HOST["🖥️ Host"]
+    XBAR --> DMEM[("Data memory")]
+    XBAR --> IMEM[("Instruction memory")]
+    XBAR --> DREG["DMA registers"]
 ```
 
 | Block | What it does | Status |
 |---|---|:---:|
-| 5-stage RV32I pipeline | IF / ID / EX / MEM / WB, forwarding, hazard detection, load-use stalls, branch flushing | ✅ Runs bubble sort on FPGA, results checked over UART |
-| CDC arbiter + timestamp engine | Heterogeneous clock-domain arbitration | ✅ ZedBoard bring-up · 321 LUTs · 365 FFs · 4× RAMB36 |
-| Cache controller | Direct-mapped, AXI4 memory interface | 🔧 |
-| Scatter-gather DMA | Descriptor-driven transfers | 🔧 |
-| AXI4 interconnect | Multi-master / multi-slave crossbar with arbitration | 🔧 |
-| Fault injection | Targets CPU pipeline state | 🔧 |
-| RTL-to-GDS | OpenLane run of the SoC | 🗓️ |
+| 5-stage RV32I pipeline | Forwarding, load-use stalls, branch flushing | ✅ Bubble sort on FPGA, checked over UART |
+| CDC arbiter + timestamp engine | Heterogeneous clock-domain arbitration | ✅ ZedBoard · 321 LUTs · 365 FFs · 4× RAMB36 |
+| L1 cache + DMA engine | Direct-mapped write-back cache, AXI4-Lite DMA master | ✅ Verified on hardware |
+| AXI4-Lite crossbar | Multi-master, multi-slave, round-robin arbitration | ✅ Closed at 100 MHz |
+| Fault injection | 1,312 single-bit faults: 49% silent corruption, 30% hang, 21% masked | ✅ Reference model agrees on all 1,256 classified runs |
+| RTL-to-GDS | Sky130 with 3 kB of SRAM macros, 1.96 mm² | ✅ 45 MHz across nine PVT corners, DRC / LVS clean |
 
-<sub>✅ done &nbsp;·&nbsp; 🔧 in progress &nbsp;·&nbsp; 🗓️ planned</sub>
+<sub>The layout is finished but has not been fabricated.</sub>
 
 ---
 
 ## 🔬 Other hardware
 
 <details>
-<summary><b>🕸️ Mini-NoC — 8-endpoint packet-switched interconnect</b> &nbsp;<code>SystemVerilog</code> <code>Vivado</code> <code>ZedBoard</code></summary>
+<summary><b>🕸️ Mini-NoC — 8-endpoint packet-switched interconnect</b> &nbsp;<code>SystemVerilog</code> <code>Vivado</code> <code>ZedBoard</code> &nbsp;→ <a href="https://github.com/Jehka/miniNOC">repo</a></summary>
 <br/>
 
-An 8-endpoint, bidirectional packet interconnect with a shared-memory endpoint — designed from my own written spec, with RTL, testbenches and an FPGA flow on the ZedBoard.
+An 8-endpoint, bidirectional packet interconnect with a shared-memory endpoint, designed from my own written spec. It closes timing at **70 MHz** on the ZedBoard, every endpoint answers to its own **IP address**, and the testbenches caught **11 of 11** planted bugs.
 
 </details>
 
 <details>
-<summary><b>🧮 AI-assisted memory system — learned prefetching in hardware</b> &nbsp;<code>Verilog</code> <code>FPGA</code></summary>
+<summary><b>🗣️ LPULite port — language-model accelerator on a ZedBoard</b> &nbsp;<code>SystemVerilog</code> <code>Vivado</code> &nbsp;→ <a href="https://github.com/Jehka/LPULite">repo</a></summary>
 <br/>
 
-A 64×16 memory with a **stride predictor** and an **online-trained perceptron gate** that decides, in hardware, whether a prefetch is worth issuing.
+A port of the open-source LPULite accelerator from an Intel Cyclone V to a Zynq-7020. Merging shifters that are never active together saved about **3,000 LUTs**, and a hardware loader raised throughput **2.3×**.
+
+</details>
+
+<details>
+<summary><b>🧮 AI-assisted memory system — learned prefetching in hardware</b> &nbsp;<code>Verilog</code> <code>FPGA</code> &nbsp;→ <a href="https://github.com/Jehka/aiMemory">repo</a></summary>
+<br/>
+
+A 64×16 memory with a **stride predictor** and an **online-trained perceptron gate** that decides, in hardware, whether a prefetch is worth issuing. Mean read latency falls **28%** in simulation.
 
 </details>
 
@@ -102,7 +111,7 @@ A 64-bit processor in Verilog: ALU, register file, PC, instruction/data memory, 
 </details>
 
 <details>
-<summary><b>⚡ AXI-Lite hardware accelerator</b> &nbsp;<code>SystemVerilog</code> <code>AXI-Lite</code> <code>Bare-metal C</code></summary>
+<summary><b>⚡ AXI-Lite hardware accelerator</b> &nbsp;<code>SystemVerilog</code> <code>AXI-Lite</code> <code>Bare-metal C</code> &nbsp;→ <a href="https://github.com/Jehka/fpgaAxiAccelerator">repo</a></summary>
 <br/>
 
 An AXI-Lite slave peripheral with register file, datapath and control FSM. Synthesized in Vivado, verified with directed SystemVerilog testbenches, and driven from **bare-metal firmware over MMIO** on FPGA.
@@ -114,7 +123,7 @@ An AXI-Lite slave peripheral with register file, datapath and control FSM. Synth
 </details>
 
 <details>
-<summary><b>📡 Multichannel signal-processing system</b> &nbsp;<code>SPI</code> <code>FIR</code> <code>DSP</code></summary>
+<summary><b>📡 Multichannel signal-processing system</b> &nbsp;<code>SPI</code> <code>FIR</code> <code>DSP</code> &nbsp;→ <a href="https://github.com/Jehka/multiSignalProcessing">repo</a></summary>
 <br/>
 
 A 3-channel FPGA architecture: round-robin SPI acquisition → per-channel FIR filtering → tagged FIFO → framed UART, with a central DSP core. The goal is deterministic on-fabric processing with no host processor in the loop.
@@ -129,10 +138,18 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>🔦 FPGA optical sensor acquisition</b> &nbsp;<code>Verilog</code> <code>CDC</code> <code>ModelSim</code></summary>
+<summary><b>🔦 FPGA optical sensor acquisition</b> &nbsp;<code>Verilog</code> <code>CDC</code> <code>ModelSim</code> &nbsp;→ <a href="https://github.com/Jehka/opticalFPGADataAcquistion">repo</a></summary>
 <br/>
 
 Where this all started: **SPI ADC → FIFO → UART** with deterministic 1 kHz streaming, FIFO decoupling between acquisition and comms, and ModelSim verification.
+
+</details>
+
+<details>
+<summary><b>📶 Package signal integrity</b> &nbsp;<code>Ansys Q2D</code> <code>Python</code> &nbsp;→ <a href="https://github.com/Jehka/package-interconnect-signal-integrity">repo</a></summary>
+<br/>
+
+Field extraction and crosstalk for microstrip, stripline and embedded package traces, with the headline numbers recomputed in Python.
 
 </details>
 
@@ -146,7 +163,7 @@ An analog side-quest: a CMOS bandgap reference worked through from SPICE toward 
 
 ---
 
-## 🔻 Moving toward silicon
+## 🔻 From RTL to layout
 
 ```mermaid
 flowchart LR
@@ -156,7 +173,7 @@ flowchart LR
 
 **Capstone (team project):** a **low-power clock and data recovery (CDR) IC** for a high-speed serial link, taken through an RTL-to-GDS flow to a DRC/LVS-clean layout, with a small tapeout as a stretch goal.
 
-**Certifications:** VLSI Design Flow: RTL to GDS (2026) · ISWDP Level 1 — Samsung / IISc / Synopsys (88%)
+**Certifications:** VLSI Design Flow: RTL to GDS (2026) · ISWDP Advanced Level — Samsung / IISc / Synopsys
 
 ---
 
@@ -206,16 +223,16 @@ flowchart LR
 
 ```
  ┌────────────┬─────────────────────────────────────────────────────┐
- │ BUILDING   │ MINERVA RISC-V SoC · Mini-NoC                       │
- │ LEARNING   │ ASIC physical implementation, RTL-to-GDS            │
- │ EXPLORING  │ High-speed serial links · clock & data recovery     │
- │ LOOKING    │ RTL / FPGA / SoC / Physical Design roles,           │
- │   FOR      │ and research positions in computer architecture     │
+ │ RESEARCH   │ Intern, A2A Lab, IIIT Delhi (January to June 2027)  │
+ │ BUILDING   │ Clock and data recovery IC (team capstone)          │
+ │ EXPLORING  │ FPGA acceleration on PYNQ and RFSoC                 │
+ │ LOOKING    │ Research in computer architecture and hardware      │
+ │   FOR      │ acceleration; RTL / FPGA / SoC / PD roles           │
  └────────────┴─────────────────────────────────────────────────────┘
 ```
 
 <p align="center">
-  Working on similar hardware? Explore the repos or reach out via <a href="https://theologysubtext.space">my portfolio</a>.
+  Working on similar hardware? Explore the repos or reach out via <a href="https://jehka.github.io">my portfolio</a>.
 </p>
 
 <p align="center">
